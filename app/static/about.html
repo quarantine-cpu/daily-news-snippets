@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — Daily News Snippets</title>
+  <meta name="description" content="About Daily News Snippets, our public news sources, and how to install the app." />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="icon" type="image/png" href="/static/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png" />
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #090d16; color: #e2e8f0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.7; }
+    header { position: sticky; top: 0; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid #1e293b; padding: 14px 24px; }
+    .nav { max-width: 820px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: #f8fafc; text-decoration: none; font-weight: 800; }
+    .brand img { width: 30px; height: 30px; border-radius: 8px; }
+    .back { color: #60a5fa; text-decoration: none; font-size: 13px; font-weight: 600; }
+    .back:hover { text-decoration: underline; }
+    main { max-width: 820px; margin: 0 auto; padding: 40px 24px 72px; }
+    h1 { font-size: 30px; color: #f8fafc; margin: 0 0 10px; }
+    h2 { font-size: 18px; color: #f8fafc; margin: 28px 0 10px; }
+    p, li { font-size: 14.5px; color: #cbd5e1; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 14px 16px; }
+    .card strong { color: #f8fafc; display: block; font-size: 14px; }
+    .card span { color: #94a3b8; font-size: 12px; }
+    .cta { display: inline-block; margin-top: 12px; background: #2563eb; color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 13.5px; }
+    .cta:hover { background: #1d4ed8; }
+    footer { border-top: 1px solid #1e293b; padding: 24px; text-align: center; font-size: 12px; color: #64748b; }
+    footer a { color: #94a3b8; text-decoration: none; margin: 0 10px; }
+    footer a:hover { color: #60a5fa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="/">
+        <img src="/static/icons/icon-192.png" alt="Daily News Snippets" />
+        <span>Daily News Snippets</span>
+      </a>
+      <a class="back" href="/">← Back to Live Feed</a>
+    </div>
+  </header>
+  <main>
+    <h1>About Daily News Snippets</h1>
+    <p>Daily News Snippets brings today's top public headlines into a fast, distraction-free 60-second briefing. Every story is distilled into a concise summary and three scannable key takeaways — with built-in audio narration so you can listen on the go.</p>
+
+    <h2>Our Public News Sources</h2>
+    <p>Headlines refresh automatically every hour from 11 public RSS and Atom feeds across 6 categories, always linking back to the original publisher:</p>
+    <div class="grid">
+      <div class="card"><strong>World &amp; Top Stories</strong><span>BBC News, NPR</span></div>
+      <div class="card"><strong>Technology</strong><span>TechCrunch, Ars Technica, The Verge</span></div>
+      <div class="card"><strong>Business &amp; Markets</strong><span>CNBC, MarketWatch</span></div>
+      <div class="card"><strong>Science &amp; Space</strong><span>NASA, ScienceDaily</span></div>
+      <div class="card"><strong>Health</strong><span>New York Times Health</span></div>
+      <div class="card"><strong>Entertainment &amp; Culture</strong><span>Variety</span></div>
+    </div>
+
+    <h2>Install as an App</h2>
+    <p>Daily News Snippets is an installable Progressive Web App (PWA) ready for Android, iOS, Windows, and macOS. Open the home page and tap <strong>Install App</strong> (or use your browser's <em>Add to Home Screen</em> menu) for a full-screen app experience with offline support.</p>
+    <a class="cta" href="/">Open Live Feed →</a>
+  </main>
+  <footer>
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+    <a href="/privacy">Privacy Policy</a>
+    <a href="/terms">Terms of Service</a>
+  </footer>
+</body>
+</html>

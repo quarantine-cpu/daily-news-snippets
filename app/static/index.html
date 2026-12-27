@@ -5,7 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Daily News Snippets — 60-Second Public News Digest</title>
   <meta name="description" content="Fast, verified, 60-second public news snippets and structured key takeaways with audio narration." />
-  <link rel="manifest" href="/static/manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DailyNews" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Daily News Snippets" />
+  <meta property="og:title" content="Daily News Snippets — 60-Second Public News Digest" />
+  <meta property="og:description" content="Top daily headlines distilled into 60-second summaries, 3 key takeaways, and audio narration." />
+  <meta property="og:image" content="/static/icons/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Daily News Snippets" />
+  <meta name="twitter:description" content="60-second verified daily public news digests with audio narration." />
+  <meta name="twitter:image" content="/static/icons/icon-512.png" />
+  <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="stylesheet" href="/static/styles.css" />
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -37,9 +54,7 @@
         
         <!-- Logo & Live Indicator -->
         <div class="flex items-center gap-3 cursor-pointer" onclick="resetFilters()">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20 text-white font-bold text-xl">
-            ⚡
-          </div>
+          <img src="/static/icons/icon-192.png" alt="Daily News Snippets" class="w-10 h-10 rounded-xl shadow-lg shadow-blue-500/20" />
           <div>
             <div class="flex items-center gap-2">
               <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
@@ -82,6 +97,17 @@
           >
             <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
             <span class="hidden sm:inline">Refresh</span>
+          </button>
+
+          <!-- Install App Button (PWA / Android / Desktop) -->
+          <button
+            id="install-app-btn"
+            title="Install Daily News Snippets App"
+            onclick="promptInstallApp()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 rounded-lg transition-all active:scale-95"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+            <span class="hidden lg:inline">Install App</span>
           </button>
 
           <!-- Add / Parse Snippet Button -->
@@ -462,17 +488,53 @@
     </div>
   </div>
 
+  <!-- MODAL: INSTALL APP GUIDE -->
+  <div id="modal-install" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img src="/static/icons/icon-192.png" alt="Daily News Snippets" class="w-10 h-10 rounded-xl" />
+          <div>
+            <h3 class="text-base font-bold text-slate-100">Install Daily News Snippets</h3>
+            <p class="text-xs text-slate-400">Fast, full-screen app with offline support</p>
+          </div>
+        </div>
+        <button onclick="closeInstallModal()" class="text-slate-400 hover:text-slate-200 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700/60">
+          <strong class="text-slate-100 block mb-0.5">Android (Chrome / Edge)</strong>
+          Tap the menu (<strong>⋮</strong>) and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.
+        </div>
+        <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700/60">
+          <strong class="text-slate-100 block mb-0.5">iPhone / iPad (Safari)</strong>
+          Tap the <strong>Share</strong> icon, then choose <strong>Add to Home Screen</strong>.
+        </div>
+        <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700/60">
+          <strong class="text-slate-100 block mb-0.5">Desktop (Chrome / Edge)</strong>
+          Click the <strong>Install</strong> icon inside the browser address bar.
+        </div>
+      </div>
+      <button onclick="closeInstallModal()" class="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">Got it</button>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast-container" class="fixed top-20 right-5 z-50 space-y-2 pointer-events-none"></div>
 
   <!-- FOOTER -->
   <footer class="border-t border-slate-800/80 bg-slate-900/50 py-6 text-center text-xs text-slate-500">
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <div>Daily News Snippets — Aggregating verified public RSS & Atom streams with automated 60s takeaways.</div>
-      <div class="flex items-center gap-4 text-slate-400">
+      <div>© 2026 Daily News Snippets — 60-second digests from verified public RSS &amp; Atom streams.</div>
+      <div class="flex flex-wrap items-center justify-center gap-4 text-slate-400">
+        <a href="/about" class="hover:text-blue-400 transition-colors">About</a>
+        <a href="/privacy" class="hover:text-blue-400 transition-colors">Privacy</a>
+        <a href="/terms" class="hover:text-blue-400 transition-colors">Terms</a>
+        <button onclick="promptInstallApp()" class="hover:text-blue-400 transition-colors">Install App</button>
         <a href="/docs" target="_blank" class="hover:text-blue-400 transition-colors">API Docs</a>
         <a href="/api/snippets" target="_blank" class="hover:text-blue-400 transition-colors">JSON Stream</a>
-        <a href="/api/health" target="_blank" class="hover:text-blue-400 transition-colors">Health Status</a>
       </div>
     </div>
   </footer>

@@ -4,9 +4,9 @@ from contextlib import asynccontextmanager
 from typing import Optional, List
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, HTTPException, Query, BackgroundTasks, status
+from fastapi import FastAPI, HTTPException, Query, BackgroundTasks, Request, status
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, PlainTextResponse, JSONResponse
+from fastapi.responses import FileResponse, PlainTextResponse, JSONResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, HttpUrl
 
@@ -80,6 +80,105 @@ async def serve_index():
     if os.path.exists(index_file):
         return FileResponse(index_file)
     return {"message": "Daily News Snippets API is running. UI index.html not found."}
+
+def _serve_static_html(filename: str):
+    path = os.path.join(STATIC_DIR, filename)
+    if os.path.exists(path):
+        return FileResponse(path, media_type="text/html; charset=utf-8")
+    raise HTTPException(status_code=404, detail="Page not found.")
+
+@app.get("/about", include_in_schema=False)
+async def serve_about():
+    """About page listing public sources and app install details."""
+    return _serve_static_html("about.html")
+
+@app.get("/privacy", include_in_schema=False)
+async def serve_privacy():
+    """Privacy Policy page (required for Google Play Store listing)."""
+    return _serve_static_html("privacy.html")
+
+@app.get("/terms", include_in_schema=False)
+async def serve_terms():
+    """Terms of Service page."""
+    return _serve_static_html("terms.html")
+
+@app.get("/offline", include_in_schema=False)
+async def serve_offline():
+    """Offline fallback page for the PWA service worker."""
+    return _serve_static_html("offline.html")
+
+@app.get("/sw.js", include_in_schema=False)
+async def serve_service_worker():
+    """Serve service worker from origin root so its scope covers all routes."""
+    sw_path = os.path.join(STATIC_DIR, "sw.js")
+    if not os.path.exists(sw_path):
+        raise HTTPException(status_code=404, detail="Service worker not found.")
+    return FileResponse(
+        sw_path,
+        media_type="application/javascript",
+        headers={
+            "Service-Worker-Allowed": "/",
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+        },
+    )
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+async def serve_manifest():
+    """Serve Web App Manifest at standard path."""
+    manifest_path = os.path.join(STATIC_DIR, "manifest.json")
+    if not os.path.exists(manifest_path):
+        raise HTTPException(status_code=404, detail="Manifest not found.")
+    return FileResponse(manifest_path, media_type="application/manifest+json")
+
+@app.get("/favicon.ico", include_in_schema=False)
+@app.get("/favicon.png", include_in_schema=False)
+async def serve_favicon():
+    """Serve app favicon."""
+    icon_path = os.path.join(STATIC_DIR, "icons", "favicon-32.png")
+    if not os.path.exists(icon_path):
+        raise HTTPException(status_code=404, detail="Favicon not found.")
+    return FileResponse(icon_path, media_type="image/png")
+
+@app.get("/robots.txt", include_in_schema=False)
+async def serve_robots(request: Request):
+    """Serve robots.txt for search engine indexing."""
+    site_url = os.getenv("SITE_URL", str(request.base_url)).rstrip("/")
+    body = f"User-agent: *\nAllow: /\nSitemap: {site_url}/sitemap.xml\n"
+    return PlainTextResponse(content=body, media_type="text/plain")
+
+@app.get("/sitemap.xml", include_in_schema=False)
+async def serve_sitemap(request: Request):
+    """Serve XML sitemap for official website SEO."""
+    site_url = os.getenv("SITE_URL", str(request.base_url)).rstrip("/")
+    pages = ["/", "/about", "/privacy", "/terms"]
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    urls_xml = "\n".join(
+        f"  <url><loc>{site_url}{p}</loc><lastmod>{today}</lastmod><changefreq>{'hourly' if p == '/' else 'monthly'}</changefreq></url>"
+        for p in pages
+    )
+    xml = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls_xml}\n</urlset>\n'
+    return Response(content=xml, media_type="application/xml")
+
+@app.get("/.well-known/assetlinks.json", include_in_schema=False)
+async def serve_assetlinks():
+    """Digital Asset Links endpoint for Android Trusted Web Activity (Play Store)."""
+    package_name = os.getenv("ANDROID_PACKAGE_NAME", "com.dailynewssnippets.app").strip()
+    raw_fps = os.getenv("ANDROID_SHA256_FINGERPRINTS", "").strip()
+    fingerprints = [fp.strip() for fp in raw_fps.split(",") if fp.strip()]
+    if not fingerprints:
+        return JSONResponse(content=[])
+    return JSONResponse(
+        content=[
+            {
+                "relation": ["delegate_permission/common.handle_all_urls"],
+                "target": {
+                    "namespace": "android_app",
+                    "package_name": package_name,
+                    "sha256_cert_fingerprints": fingerprints,
+                },
+            }
+        ]
+    )
 
 @app.get("/api/health")
 async def health_check():

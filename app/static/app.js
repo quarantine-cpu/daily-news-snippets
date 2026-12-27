@@ -44,12 +44,91 @@ const CATEGORY_EMOJIS = {
 };
 
 // Initialize Application
+let deferredInstallPrompt = null;
+
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
+  applyUrlShortcuts();
   fetchSnippets();
   fetchStats();
   setupKeyboardShortcuts();
+  registerServiceWorker();
+  setupInstallPrompt();
 });
+
+// Handle PWA shortcut query params (?filter=breaking|bookmarked&category=...)
+function applyUrlShortcuts() {
+  const params = new URLSearchParams(window.location.search);
+  const cat = params.get('category');
+  const filter = params.get('filter');
+  if (cat) {
+    state.activeCategory = cat;
+    document.querySelectorAll('.cat-pill').forEach(btn => {
+      if (btn.getAttribute('data-cat') === cat) {
+        btn.className = 'cat-pill active px-3.5 py-1.5 text-xs font-semibold rounded-full bg-blue-600 text-white shadow-sm transition-all';
+      } else {
+        btn.className = 'cat-pill px-3.5 py-1.5 text-xs font-medium rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all';
+      }
+    });
+  }
+  if (filter === 'breaking') {
+    state.onlyBreaking = true;
+    const btn = document.getElementById('btn-filter-breaking');
+    if (btn) btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/20 text-red-300 border border-red-500/40 transition-colors';
+  } else if (filter === 'bookmarked') {
+    state.onlyBookmarked = true;
+    const btn = document.getElementById('btn-filter-bookmarked');
+    if (btn) btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 transition-colors';
+  }
+}
+
+// Register Service Worker for offline caching & PWA/TWA installability
+function registerServiceWorker() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => {
+      console.warn('Service worker registration skipped:', err);
+    });
+  }
+}
+
+// Capture native Install App prompt (Android Chrome / Desktop Chromium)
+function setupInstallPrompt() {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById('install-app-btn');
+    if (btn) btn.classList.remove('hidden');
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    const btn = document.getElementById('install-app-btn');
+    if (btn) btn.classList.add('hidden');
+    showToast('✅ Daily News Snippets installed!', 'success');
+  });
+  if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+    const btn = document.getElementById('install-app-btn');
+    if (btn) btn.classList.add('hidden');
+  }
+}
+
+async function promptInstallApp() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (outcome === 'accepted') {
+      showToast('📲 Installing Daily News Snippets...', 'success');
+    }
+    return;
+  }
+  const modal = document.getElementById('modal-install');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closeInstallModal() {
+  const modal = document.getElementById('modal-install');
+  if (modal) modal.classList.add('hidden');
+}
 
 // Theme Management
 function initTheme() {
@@ -817,6 +896,7 @@ function setupKeyboardShortcuts() {
       closeDetailModal();
       closeComposeModal();
       closeExportModal();
+      closeInstallModal();
     }
   });
 }

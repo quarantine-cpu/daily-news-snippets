@@ -106,3 +106,26 @@ def test_export_endpoints(client):
     assert res_json.status_code == 200
     items = res_json.json()
     assert isinstance(items, list)
+
+def test_official_pages_and_pwa_assets(client):
+    for route in ["/about", "/privacy", "/terms", "/offline"]:
+        res = client.get(route)
+        assert res.status_code == 200
+        assert "text/html" in res.headers.get("content-type", "")
+
+    sw = client.get("/sw.js")
+    assert sw.status_code == 200
+    assert sw.headers.get("service-worker-allowed") == "/"
+
+    manifest = client.get("/manifest.webmanifest")
+    assert manifest.status_code == 200
+    data = manifest.json()
+    assert data["display"] == "standalone"
+    assert len(data["icons"]) >= 3
+
+    for icon in ["/favicon.ico", "/static/icons/icon-192.png", "/static/icons/icon-512.png", "/static/icons/icon-maskable-512.png"]:
+        assert client.get(icon).status_code == 200
+
+    assert client.get("/robots.txt").status_code == 200
+    assert "<urlset" in client.get("/sitemap.xml").text
+    assert isinstance(client.get("/.well-known/assetlinks.json").json(), list)

@@ -21,6 +21,10 @@ env/
 # Environment & secrets
 .env
 .env.*
+*.keystore
+*.jks
+*.aab
+*.apk
 
 # OS / Editor files
 .DS_Store

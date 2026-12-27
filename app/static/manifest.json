@@ -1,16 +1,59 @@
 {
+  "id": "/",
   "name": "Daily News Snippets",
   "short_name": "DailyNews",
-  "description": "Fast, verified 60-second daily public news snippets with audio narration.",
-  "start_url": "/",
+  "description": "Fast, verified 60-second daily public news snippets with 3-bullet key takeaways and audio narration.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
   "background_color": "#090d16",
   "theme_color": "#2563eb",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["news", "magazines"],
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml"
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Breaking News",
+      "short_name": "Breaking",
+      "description": "Jump straight to breaking headlines",
+      "url": "/?filter=breaking",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Saved Snippets",
+      "short_name": "Saved",
+      "description": "Read your bookmarked news snippets",
+      "url": "/?filter=bookmarked",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Technology",
+      "short_name": "Tech",
+      "description": "Browse the latest technology news",
+      "url": "/?category=Technology",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

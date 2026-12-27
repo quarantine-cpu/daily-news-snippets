@@ -1,0 +1,56 @@
+{
+  "packageId": "com.dailynewssnippets.app",
+  "host": "daily-news-snippets-production.up.railway.app",
+  "name": "Daily News Snippets",
+  "launcherName": "DailyNews",
+  "display": "standalone",
+  "themeColor": "#2563EB",
+  "themeColorDark": "#090D16",
+  "navigationColor": "#090D16",
+  "navigationColorDark": "#090D16",
+  "navigationDividerColor": "#1E293B",
+  "navigationDividerColorDark": "#1E293B",
+  "backgroundColor": "#090D16",
+  "enableNotifications": false,
+  "startUrl": "/?source=twa",
+  "iconUrl": "https://daily-news-snippets-production.up.railway.app/static/icons/icon-512.png",
+  "maskableIconUrl": "https://daily-news-snippets-production.up.railway.app/static/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Breaking News",
+      "shortName": "Breaking",
+      "url": "https://daily-news-snippets-production.up.railway.app/?filter=breaking",
+      "chosenIconUrl": "https://daily-news-snippets-production.up.railway.app/static/icons/icon-192.png"
+    },
+    {
+      "name": "Saved Snippets",
+      "shortName": "Saved",
+      "url": "https://daily-news-snippets-production.up.railway.app/?filter=bookmarked",
+      "chosenIconUrl": "https://daily-news-snippets-production.up.railway.app/static/icons/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://daily-news-snippets-production.up.railway.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://daily-news-snippets-production.up.railway.app/",
+  "minSdkVersion": 21,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalDomains": [],
+  "retainedBundles": [],
+  "appVersion": "1"
+}
