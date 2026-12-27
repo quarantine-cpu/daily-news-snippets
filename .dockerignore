@@ -1,0 +1,14 @@
+cloudflared.exe
+*.db
+*.db-shm
+*.db-wal
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.git/
+.gitignore
+tests/
+.venv/
+venv/
+.env
+.env.*

@@ -1,0 +1,29 @@
+# Local tunnel binary
+cloudflared.exe
+
+# Local SQLite database & WAL files
+news_snippets.db
+news_snippets.db-shm
+news_snippets.db-wal
+*.db
+*.db-shm
+*.db-wal
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Environment & secrets
+.env
+.env.*
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

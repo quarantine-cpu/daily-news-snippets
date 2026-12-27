@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily News Snippets — 60-Second Public News Digest</title>
+  <meta name="description" content="Fast, verified, 60-second public news snippets and structured key takeaways with audio narration." />
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- TOP HEADER / NAV -->
+  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-4">
+        
+        <!-- Logo & Live Indicator -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="resetFilters()">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20 text-white font-bold text-xl">
+            ⚡
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                Daily News Snippets
+              </span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-ping"></span>
+                LIVE
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 hidden sm:block">60-second verified digests & key takeaways</p>
+          </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="flex-1 max-w-md relative hidden md:block">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search news, topics, publishers... (Press '/' to focus)"
+            class="w-full pl-9 pr-8 py-1.5 text-sm bg-slate-800/80 border border-slate-700 rounded-lg text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+            oninput="handleSearch(this.value)"
+          />
+          <button id="clear-search-btn" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-200 hidden" onclick="clearSearch()">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Action Controls -->
+        <div class="flex items-center gap-2">
+          <!-- Refresh Feed Button -->
+          <button
+            id="refresh-btn"
+            title="Refresh Live News Feeds"
+            onclick="triggerLiveRefresh()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition-all active:scale-95 shadow-sm"
+          >
+            <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span class="hidden sm:inline">Refresh</span>
+          </button>
+
+          <!-- Add / Parse Snippet Button -->
+          <button
+            onclick="openComposeModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition-all active:scale-95 shadow-md shadow-blue-600/20"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span class="hidden sm:inline">Add Snippet</span>
+          </button>
+
+          <!-- Export Digest Button -->
+          <button
+            onclick="openExportModal()"
+            title="Export Today's Digest"
+            class="p-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-colors"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button
+            id="theme-toggle-btn"
+            title="Toggle Light/Dark Theme"
+            onclick="toggleTheme()"
+            class="p-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-colors"
+          >
+            <svg id="theme-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9h-1m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BREAKING NEWS TICKER -->
+  <div id="ticker-container" class="bg-gradient-to-r from-red-950 via-slate-900 to-slate-950 border-b border-red-900/40 text-xs py-1.5 px-4 flex items-center gap-3 overflow-hidden">
+    <div class="flex items-center gap-1.5 text-red-400 font-bold tracking-wider shrink-0 uppercase">
+      <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+      Breaking
+    </div>
+    <div class="ticker-wrap flex-1 text-slate-300">
+      <div id="ticker-content" class="ticker-move text-slate-200">
+        Loading today's top public daily news snippets...
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+    <!-- Mobile Search Bar -->
+    <div class="md:hidden">
+      <input
+        type="text"
+        placeholder="Search news, topics, publishers..."
+        class="w-full px-4 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        oninput="handleSearch(this.value)"
+      />
+    </div>
+
+    <!-- Category Pills & Quick Filter Bar -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      
+      <!-- Category Pills -->
+      <div id="category-pills" class="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 scrollbar-none">
+        <button onclick="setCategory('all')" class="cat-pill active px-3.5 py-1.5 text-xs font-semibold rounded-full bg-blue-600 text-white shadow-sm transition-all" data-cat="all">
+          All Snippets
+        </button>
+        <button onclick="setCategory('World')" class="cat-pill px-3.5 py-1.5 text-xs font-medium rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all" data-cat="World">
+          🌍 World
+        </button>
+        <button onclick="setCategory('Technology')" class="cat-pill px-3.5 py-1.5 text-xs font-medium rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all" data-cat="Technology">
+          💻 Technology
+        </button>
+        <button onclick="setCategory('Business')" class="cat-pill px-3.5 py-1.5 text-xs font-medium rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all" data-cat="Business">
+          📈 Business
+        </button>
+        <button onclick="setCategory('Science')" class="cat-pill px-3.5 py-1.5 text-xs font-medium rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all" data-cat="Science">
+          🔬 Science
+        </button>
+        <button onclick="setCategory('Health')" class="cat-pill px-3.5 py-1.5 text-xs font-medium rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all" data-cat="Health">
+          🩺 Health
+        </button>
+        <button onclick="setCategory('Entertainment')" class="cat-pill px-3.5 py-1.5 text-xs font-medium rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all" data-cat="Entertainment">
+          🎬 Culture
+        </button>
+      </div>
+
+      <!-- Quick Toggles (Saved / Breaking / View Mode) -->
+      <div class="flex items-center gap-2 self-end sm:self-auto shrink-0 text-xs">
+        
+        <!-- Bookmarked Toggle -->
+        <button
+          id="btn-filter-bookmarked"
+          onclick="toggleBookmarkFilter()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+        >
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z"/></svg>
+          <span>Saved</span>
+          <span id="saved-badge-count" class="ml-1 px-1.5 py-0.2 rounded bg-slate-700 text-[10px] text-slate-200">0</span>
+        </button>
+
+        <!-- Breaking News Filter -->
+        <button
+          id="btn-filter-breaking"
+          onclick="toggleBreakingFilter()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+        >
+          <span class="w-2 h-2 rounded-full bg-red-500"></span>
+          <span>Breaking</span>
+        </button>
+
+        <!-- View Mode (Cards vs Compact List) -->
+        <div class="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+          <button id="btn-view-grid" onclick="setViewMode('grid')" title="Card Grid View" class="p-1.5 rounded bg-slate-700 text-blue-400">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          </button>
+          <button id="btn-view-list" onclick="setViewMode('list')" title="Compact List View" class="p-1.5 rounded text-slate-400 hover:text-slate-200">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Feed Status & Counter Summary -->
+    <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+      <div id="stream-info" class="flex items-center gap-2">
+        <span>Showing <strong id="visible-count" class="text-slate-200">0</strong> news snippets</span>
+        <span id="active-filter-label" class="hidden px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20"></span>
+      </div>
+      <div id="sources-info" class="hidden sm:flex items-center gap-3">
+        <span>Sources: <strong id="sources-count" class="text-slate-200">BBC, Reuters, TechCrunch, CNBC, NASA</strong></span>
+      </div>
+    </div>
+
+    <!-- SNIPPETS STREAM CONTAINER -->
+    <div id="snippets-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Injected via JavaScript -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-16 bg-slate-900/50 rounded-2xl border border-slate-800/80 p-8 space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-full bg-slate-800 flex items-center justify-center text-2xl text-slate-400">
+        🔍
+      </div>
+      <h3 class="text-base font-semibold text-slate-200">No News Snippets Found</h3>
+      <p class="text-xs text-slate-400 max-w-sm mx-auto">No snippets match your current search keywords or filters. Try adjusting your query or refresh feeds.</p>
+      <button onclick="resetFilters()" class="px-4 py-2 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-all">
+        Reset All Filters
+      </button>
+    </div>
+
+  </main>
+
+  <!-- FLOATING TTS AUDIO PLAYER BAR -->
+  <div id="audio-player-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-2xl bg-slate-900/95 border border-slate-700/80 backdrop-blur-xl rounded-2xl shadow-2xl p-3.5 hidden flex items-center justify-between gap-4 transition-all">
+    <div class="flex items-center gap-3 min-w-0 flex-1">
+      <div class="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
+        <div class="flex items-center gap-0.5 h-4">
+          <span class="audio-bar"></span>
+          <span class="audio-bar"></span>
+          <span class="audio-bar"></span>
+        </div>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="text-[10px] text-blue-400 font-semibold uppercase tracking-wider">Now Narrating</div>
+        <div id="audio-snippet-title" class="text-xs font-semibold text-slate-100 truncate">Headline Title...</div>
+      </div>
+    </div>
+
+    <!-- Player Controls -->
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- Speed Picker -->
+      <select id="tts-rate-select" onchange="changeTtsRate(this.value)" class="text-[11px] bg-slate-800 border border-slate-700 rounded px-1.5 py-1 text-slate-300 focus:outline-none">
+        <option value="0.9">0.9x</option>
+        <option value="1.0" selected>1.0x</option>
+        <option value="1.2">1.2x</option>
+        <option value="1.5">1.5x</option>
+      </select>
+
+      <!-- Pause / Resume -->
+      <button id="audio-toggle-play" onclick="toggleTtsPlayPause()" class="p-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-600/20">
+        <svg id="audio-icon-pause" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+      </button>
+
+      <!-- Stop / Close -->
+      <button onclick="stopTts()" class="p-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: SNIPPET DETAIL & KEY TAKEAWAYS -->
+  <div id="modal-detail" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-150">
+      
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <span id="modal-category-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border">World</span>
+          <span id="modal-breaking-badge" class="hidden px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-red-500/15 text-red-400 border border-red-500/30">Breaking</span>
+          <span id="modal-publisher" class="text-xs text-slate-400">BBC News</span>
+        </div>
+        <button onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-200 p-1 rounded-lg hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-5 flex-1">
+        <!-- Thumbnail if present -->
+        <div id="modal-image-container" class="w-full h-48 rounded-xl overflow-hidden hidden">
+          <img id="modal-image" src="" alt="News Image" class="w-full h-full object-cover" />
+        </div>
+
+        <h2 id="modal-title" class="text-lg font-bold text-slate-100 leading-snug">Article Title</h2>
+
+        <!-- Quick Summary Box -->
+        <div class="p-4 rounded-xl bg-slate-800/70 border border-slate-700/60 space-y-2">
+          <div class="text-xs font-semibold text-blue-400 uppercase tracking-wide flex items-center gap-1.5">
+            <span>⚡ 60-Second Briefing</span>
+          </div>
+          <p id="modal-summary" class="text-sm text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <!-- 3-Bullet Key Takeaways -->
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Key Takeaways & Impact</h4>
+          <ul id="modal-bullets" class="space-y-2 text-xs sm:text-sm text-slate-300">
+            <!-- Injected -->
+          </ul>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 border-t border-slate-800 bg-slate-900/90 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button id="modal-btn-tts" onclick="playModalSnippetAudio()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition-all">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+            <span>Listen (TTS)</span>
+          </button>
+          <button id="modal-btn-copy" onclick="copyModalSnippet()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <span>Copy Digest</span>
+          </button>
+        </div>
+
+        <a id="modal-link-source" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-400 hover:text-blue-300">
+          <span>Read Full Article on Publisher Site</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD CUSTOM SNIPPET / PARSE URL -->
+  <div id="modal-compose" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in duration-150">
+      
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
+          <span>✍️ Add Public News Snippet</span>
+        </h3>
+        <button onclick="closeComposeModal()" class="text-slate-400 hover:text-slate-200 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Tab Switcher -->
+      <div class="flex border-b border-slate-800">
+        <button id="tab-btn-url" onclick="setComposeTab('url')" class="px-4 py-2 text-xs font-semibold text-blue-400 border-b-2 border-blue-500">
+          Extract from Article URL
+        </button>
+        <button id="tab-btn-manual" onclick="setComposeTab('manual')" class="px-4 py-2 text-xs font-medium text-slate-400 hover:text-slate-200">
+          Write Snippet Manually
+        </button>
+      </div>
+
+      <!-- Tab: URL Extractor -->
+      <form id="form-parse-url" onsubmit="handleParseUrlSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Public Article URL</label>
+          <input
+            id="input-parse-url"
+            type="url"
+            required
+            placeholder="https://www.bbc.com/news/articles/..."
+            class="w-full px-3 py-2 text-xs bg-slate-800 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Category</label>
+          <select id="select-parse-category" class="w-full px-3 py-2 text-xs bg-slate-800 border border-slate-700 rounded-lg text-slate-200">
+            <option value="World">World</option>
+            <option value="Technology">Technology</option>
+            <option value="Business">Business</option>
+            <option value="Science">Science</option>
+            <option value="Health">Health</option>
+            <option value="Entertainment">Entertainment</option>
+          </select>
+        </div>
+        <button type="submit" id="btn-submit-parse" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-all">
+          Fetch, Summarize & Publish
+        </button>
+      </form>
+
+      <!-- Tab: Manual Snippet -->
+      <form id="form-manual-snippet" onsubmit="handleManualSubmit(event)" class="space-y-3.5 hidden">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Headline Title</label>
+          <input id="input-manual-title" type="text" required placeholder="Enter news headline..." class="w-full px-3 py-2 text-xs bg-slate-800 border border-slate-700 rounded-lg text-slate-200 focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Category</label>
+            <select id="select-manual-category" class="w-full px-3 py-2 text-xs bg-slate-800 border border-slate-700 rounded-lg text-slate-200">
+              <option value="World">World</option>
+              <option value="Technology">Technology</option>
+              <option value="Business">Business</option>
+              <option value="Science">Science</option>
+              <option value="Health">Health</option>
+              <option value="Entertainment">Entertainment</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Publisher</label>
+            <input id="input-manual-publisher" type="text" value="Community Editorial" class="w-full px-3 py-2 text-xs bg-slate-800 border border-slate-700 rounded-lg text-slate-200" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Full Article / Raw Content</label>
+          <textarea id="input-manual-content" rows="4" required placeholder="Paste news text to automatically generate 60-second summary and 3 key takeaways..." class="w-full px-3 py-2 text-xs bg-slate-800 border border-slate-700 rounded-lg text-slate-200 focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="check-manual-breaking" type="checkbox" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600 focus:ring-blue-500" />
+          <label for="check-manual-breaking" class="text-xs text-slate-300">Mark as Breaking News</label>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-all">
+          Generate Takeaways & Publish
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- MODAL: EXPORT DIGEST -->
+  <div id="modal-export" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in duration-150">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
+          <span>📤 Export Today's Daily News Digest</span>
+        </h3>
+        <button onclick="closeExportModal()" class="text-slate-400 hover:text-slate-200 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="loadExportPreview('markdown')" id="export-tab-md" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white">
+          Markdown (.md)
+        </button>
+        <button onclick="loadExportPreview('json')" id="export-tab-json" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">
+          JSON Feed
+        </button>
+      </div>
+
+      <textarea id="export-preview-content" rows="12" readonly class="w-full font-mono text-xs p-3 bg-slate-950 border border-slate-800 rounded-xl text-slate-300 focus:outline-none"></textarea>
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button onclick="copyExportContent()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700">
+          📋 Copy to Clipboard
+        </button>
+        <button onclick="downloadExportFile()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">
+          💾 Download File
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed top-20 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 bg-slate-900/50 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div>Daily News Snippets — Aggregating verified public RSS & Atom streams with automated 60s takeaways.</div>
+      <div class="flex items-center gap-4 text-slate-400">
+        <a href="/docs" target="_blank" class="hover:text-blue-400 transition-colors">API Docs</a>
+        <a href="/api/snippets" target="_blank" class="hover:text-blue-400 transition-colors">JSON Stream</a>
+        <a href="/api/health" target="_blank" class="hover:text-blue-400 transition-colors">Health Status</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Main JavaScript Application Logic -->
+  <script src="/static/app.js"></script>
+</body>
+</html>
